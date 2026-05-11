@@ -1,0 +1,444 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1rem 0;direction:rtl}
+.level-tabs{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.ltab{padding:8px 20px;border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;font-size:14px;font-weight:500;transition:all .2s}
+.ltab.active-lsp{background:#E6F1FB;color:#0C447C;border-color:#378ADD}
+.ltab.active-iep{background:#EEEDFE;color:#3C3489;border-color:#7F77DD}
+.type-tabs{display:flex;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap}
+.ttab{padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;font-size:13px;transition:all .15s}
+.ttab.active{background:var(--color-background-primary);color:var(--color-text-primary);border-color:var(--color-border-primary);font-weight:500}
+.section{display:none}
+.section.visible{display:block}
+.act-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1.25rem}
+.act-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:1rem}
+.badge{display:inline-block;font-size:11px;padding:2px 10px;border-radius:var(--border-radius-md);margin-right:8px;margin-bottom:12px}
+.badge-lsp{background:#E6F1FB;color:#185FA5}
+.badge-iep{background:#EEEDFE;color:#534AB7}
+.badge-lvl{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+
+/* MCQ */
+.mcq-q{font-size:14px;color:var(--color-text-primary);margin-bottom:10px;line-height:1.7}
+.opt-list{display:flex;flex-direction:column;gap:6px}
+.opt{padding:9px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);font-size:14px;cursor:pointer;background:var(--color-background-secondary);color:var(--color-text-primary);transition:all .15s;text-align:right}
+.opt:hover{border-color:var(--color-border-secondary);background:var(--color-background-primary)}
+.opt.correct{background:#EAF3DE;border-color:#639922;color:#27500A}
+.opt.wrong{background:#FCEBEB;border-color:#A32D2D;color:#501313}
+.opt.disabled{pointer-events:none}
+
+/* TF */
+.tf-stmt{font-size:14px;color:var(--color-text-primary);margin-bottom:10px;line-height:1.7}
+.tf-btns{display:flex;gap:10px}
+.tf-btn{flex:1;padding:9px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);font-size:14px;cursor:pointer;background:var(--color-background-secondary);color:var(--color-text-primary);transition:all .15s}
+.tf-btn:hover{background:var(--color-background-primary)}
+.tf-btn.correct{background:#EAF3DE;border-color:#639922;color:#27500A;font-weight:500}
+.tf-btn.wrong{background:#FCEBEB;border-color:#A32D2D;color:#501313}
+
+/* Fill blank */
+.fill-q{font-size:14px;color:var(--color-text-primary);margin-bottom:8px;line-height:2}
+.fill-input{display:inline-block;border:none;border-bottom:1.5px solid var(--color-border-primary);background:transparent;min-width:120px;font-size:14px;padding:2px 6px;color:var(--color-text-primary);outline:none;text-align:center;direction:rtl}
+.fill-input:focus{border-bottom-color:#378ADD}
+.fill-input.correct{border-bottom-color:#639922;color:#27500A}
+.fill-input.wrong{border-bottom-color:#A32D2D;color:#A32D2D}
+.check-btn{margin-top:10px;padding:7px 20px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer;font-size:13px;font-weight:500}
+.check-btn:hover{background:var(--color-background-primary)}
+
+/* Drag drop */
+.dd-zone{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.dd-item{padding:8px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:grab;font-size:14px;user-select:none;transition:all .15s}
+.dd-item:hover{background:var(--color-background-primary);border-color:var(--color-border-primary)}
+.dd-item.dragging{opacity:.4;cursor:grabbing}
+.dd-item.placed{background:#EAF3DE;border-color:#639922;color:#27500A;cursor:default}
+.dd-targets{display:flex;flex-direction:column;gap:10px}
+.dd-row{display:flex;align-items:center;gap:10px}
+.dd-label{font-size:14px;color:var(--color-text-primary);min-width:160px;text-align:right;line-height:1.7}
+.dd-slot{min-width:150px;min-height:38px;border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 12px;font-size:14px;background:var(--color-background-secondary);color:var(--color-text-secondary);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.dd-slot.over{border-color:#378ADD;background:#E6F1FB}
+.dd-slot.filled-correct{border-color:#639922;background:#EAF3DE;color:#27500A;border-style:solid}
+.dd-slot.filled-wrong{border-color:#A32D2D;background:#FCEBEB;color:#A32D2D;border-style:solid}
+
+/* feedback */
+.fb{font-size:13px;margin-top:8px;padding:6px 12px;border-radius:var(--border-radius-md)}
+.fb.good{background:#EAF3DE;color:#27500A}
+.fb.bad{background:#FCEBEB;color:#501313}
+
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:1.25rem 0}
+.score-bar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem}
+.reset-btn{padding:5px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer;font-size:12px}
+.reset-btn:hover{background:var(--color-background-secondary)}
+</style>
+
+<div class="wrap">
+  <h2 class="sr-only">أنشطة تعليمية لدرس السعادة - LSP وIEP</h2>
+
+  <div class="level-tabs" id="levelTabs">
+    <button class="ltab active-lsp" onclick="setLevel('beginner','lsp')">مبتدئ — LSP</button>
+    <button class="ltab" onclick="setLevel('beginner','iep')">مبتدئ — IEP</button>
+    <button class="ltab" onclick="setLevel('intermediate','lsp')">متوسط — LSP</button>
+    <button class="ltab" onclick="setLevel('intermediate','iep')">متوسط — IEP</button>
+  </div>
+
+  <div class="type-tabs" id="typeTabs"></div>
+
+  <div id="actArea"></div>
+</div>
+
+<script>
+const DATA = {
+  beginner: {
+    lsp: {
+      mcq: {
+        title:"اختر الإجابة الصحيحة",
+        qs:[
+          {q:"السعادة هي الشعور بـ :",opts:["الحزن","الفرح","الخوف","التعب"],ans:1},
+          {q:"السعادة تأتي من :",opts:["المال فقط","الطعام فقط","داخل الإنسان","الأصدقاء فقط"],ans:2},
+          {q:"الشخص المتفائل ينظر إلى الحياة بطريقة :",opts:["سلبية","خائفة","إيجابية","حزينة"],ans:2},
+        ]
+      },
+      tf: {
+        title:"صح أم خطأ",
+        qs:[
+          {s:"السعادة هي الشعور بالفرح والراحة.",ans:true},
+          {s:"السعادة تأتي من المال فقط.",ans:false},
+          {s:"مساعدة الآخرين تجعلنا سعداء.",ans:true},
+          {s:"الشخص المتفائل يكون أكثر حزناً.",ans:false},
+        ]
+      },
+      fill: {
+        title:"أكمل الجملة من بنك الكلمات",
+        bank:["الفرح","العائلة","الإنسان","السعادة"],
+        qs:[
+          {before:"السعادة هي الشعور بـ",after:"والراحة.",ans:"الفرح"},
+          {before:"تحدث السعادة مع",after:"والأصدقاء.",ans:"العائلة"},
+          {before:"السعادة تأتي من داخل",after:".",ans:"الإنسان"},
+        ]
+      },
+      drag: {
+        title:"سحب وإفلات — صل الكلمة بمعناها",
+        items:["الفرح","المتفائل","الهوايات","الثقة بالنفس"],
+        targets:[
+          {label:"شخص يرى الحياة بإيجابية",ans:"المتفائل"},
+          {label:"أنشطة نحبها ونمارسها",ans:"الهوايات"},
+          {label:"الشعور بالسعادة والبهجة",ans:"الفرح"},
+          {label:"الإيمان بقدراتنا",ans:"الثقة بالنفس"},
+        ]
+      }
+    },
+    iep: {
+      mcq: {
+        title:"اختر الإجابة الصحيحة",
+        qs:[
+          {q:"😊 السعادة هي :",opts:["الحزن 😢","الفرح 😄","الخوف 😨"],ans:1},
+          {q:"🤝 عندما نساعد الآخرين نشعر بـ :",opts:["الحزن","السعادة","الخوف"],ans:1},
+          {q:"🏠 السعادة تأتي من :",opts:["المال فقط","داخلنا","الطعام"],ans:1},
+        ]
+      },
+      tf: {
+        title:"صح أم خطأ",
+        qs:[
+          {s:"😊 السعادة = الفرح + الراحة",ans:true},
+          {s:"💰 المال = السعادة دائماً",ans:false},
+          {s:"🤝 المساعدة → سعادة",ans:true},
+        ]
+      },
+      fill: {
+        title:"أكمل من البطاقات",
+        bank:["فرح","عائلة","داخل"],
+        qs:[
+          {before:"السعادة = شعور بالـ",after:"",ans:"فرح"},
+          {before:"السعادة مع الـ",after:"والأصدقاء",ans:"عائلة"},
+          {before:"السعادة من",after:"الإنسان",ans:"داخل"},
+        ]
+      },
+      drag: {
+        title:"ضع الكلمة في مكانها",
+        items:["😊 فرح","🤝 مساعدة","👨‍👩‍👦 عائلة","🌟 نجاح"],
+        targets:[
+          {label:"نقضي وقتاً معها →",ans:"👨‍👩‍👦 عائلة"},
+          {label:"تجعلنا سعداء →",ans:"🤝 مساعدة"},
+          {label:"شعور إيجابي →",ans:"😊 فرح"},
+          {label:"إنجاز صغير →",ans:"🌟 نجاح"},
+        ]
+      }
+    }
+  },
+  intermediate: {
+    lsp: {
+      mcq: {
+        title:"اختر الإجابة الصحيحة",
+        qs:[
+          {q:"لماذا يكون الشخص المتفائل أكثر سعادة؟",opts:["لأنه لديه مال كثير","لأنه ينظر إلى الحياة بطريقة إيجابية","لأنه لا يعمل كثيراً","لأنه يأكل جيداً"],ans:1},
+          {q:"ما العلاقة بين مساعدة الآخرين والسعادة؟",opts:["لا علاقة بينهما","المساعدة تسبب التعب","مساعدة الآخرين تجلب السعادة والثقة","المساعدة مرتبطة بالمال"],ans:2},
+          {q:"ما معنى أن السعادة مرتبطة بأشياء بسيطة؟",opts:["السعادة تحتاج أموالاً كثيرة","يمكن أن نجد السعادة في حياتنا اليومية","السعادة في السفر فقط","السعادة مستحيلة"],ans:1},
+        ]
+      },
+      tf: {
+        title:"صح أم خطأ",
+        qs:[
+          {s:"السعادة مرتبطة بالمال فقط وليس بشيء آخر.",ans:false},
+          {s:"ممارسة الهوايات يمكن أن تجلب السعادة.",ans:true},
+          {s:"الشخص المتشائم أكثر سعادة من المتفائل.",ans:false},
+          {s:"السعادة تأتي من داخل الإنسان وليس من الأشياء المادية فقط.",ans:true},
+        ]
+      },
+      fill: {
+        title:"أكمل بكلماتك أو من بنك الكلمات",
+        bank:["مرتبطة","إيجابية","الهوايات","نجاحاً"],
+        qs:[
+          {before:"السعادة ليست",after:"بالمال فقط.",ans:"مرتبطة"},
+          {before:"الشخص المتفائل ينظر إلى الحياة بطريقة",after:".",ans:"إيجابية"},
+          {before:"عندما نمارس",after:"نشعر بالسعادة.",ans:"الهوايات"},
+          {before:"عندما نحقق",after:"صغيراً نشعر بالثقة.",ans:"نجاحاً"},
+        ]
+      },
+      drag: {
+        title:"سحب وإفلات — رتّب أسباب السعادة في المكان المناسب",
+        items:["فعل ما نحب","مساعدة الآخرين","الهوايات","الثقة بالنفس","التفاؤل","النجاح الصغير"],
+        targets:[
+          {label:"سبب داخلي للسعادة",ans:"التفاؤل"},
+          {label:"سبب اجتماعي للسعادة",ans:"مساعدة الآخرين"},
+          {label:"نشاط يجلب السعادة",ans:"الهوايات"},
+          {label:"نتيجة تجلب السعادة",ans:"النجاح الصغير"},
+        ]
+      }
+    },
+    iep: {
+      mcq: {
+        title:"اختر الإجابة الصحيحة",
+        qs:[
+          {q:"🌟 لماذا التفاؤل يجلب السعادة؟",opts:["لأنه مرتبط بالمال","لأنه ينظر للحياة بإيجابية","لأنه يجعلنا نأكل أكثر"],ans:1},
+          {q:"🤝 مساعدة الآخرين تجعلنا نشعر بـ :",opts:["السعادة والثقة","الحزن فقط","التعب دائماً"],ans:0},
+          {q:"🎨 ممارسة الهوايات تجلب :",opts:["الحزن","الراحة والسعادة","الخوف"],ans:1},
+        ]
+      },
+      tf: {
+        title:"صح أم خطأ",
+        qs:[
+          {s:"💰 المال وحده يكفي لجلب السعادة.",ans:false},
+          {s:"😊 التفاؤل + الإيجابية = سعادة أكثر.",ans:true},
+          {s:"🎨 الهوايات لا علاقة لها بالسعادة.",ans:false},
+          {s:"🤝 عندما ننجح في شيء صغير نشعر بالثقة.",ans:true},
+        ]
+      },
+      fill: {
+        title:"أكمل الجملة",
+        bank:["الثقة","بسيطة","إيجابية","الهوايات"],
+        qs:[
+          {before:"السعادة موجودة في أشياء",after:"في حياتنا.",ans:"بسيطة"},
+          {before:"التفاؤل = نظرة",after:"للحياة.",ans:"إيجابية"},
+          {before:"المساعدة تجلب السعادة وتقوي",after:"بالنفس.",ans:"الثقة"},
+        ]
+      },
+      drag: {
+        title:"سحب وإفلات — ضع في الخانة الصحيحة",
+        items:["💪 ثقة","🌟 تفاؤل","🎨 هوايات","🤝 مساعدة"],
+        targets:[
+          {label:"ينمي سعادة داخلية →",ans:"🌟 تفاؤل"},
+          {label:"ينمي علاقات اجتماعية →",ans:"🤝 مساعدة"},
+          {label:"ينمي مهارة شخصية →",ans:"🎨 هوايات"},
+          {label:"نتيجة المساعدة والنجاح →",ans:"💪 ثقة"},
+        ]
+      }
+    }
+  }
+}
+
+let currentLevel = 'beginner'
+let currentPlan = 'lsp'
+let currentType = 'mcq'
+
+function setLevel(lvl, plan) {
+  currentLevel = lvl
+  currentPlan = plan
+  currentType = 'mcq'
+  document.querySelectorAll('.ltab').forEach(t => t.className='ltab')
+  const tabs = document.querySelectorAll('.ltab')
+  const idx = lvl==='beginner' ? (plan==='lsp'?0:1) : (plan==='lsp'?2:3)
+  tabs[idx].className = `ltab active-${plan}`
+  renderTypeTabs()
+  renderActivity()
+}
+
+function setType(t) {
+  currentType = t
+  document.querySelectorAll('.ttab').forEach(el => el.classList.remove('active'))
+  document.getElementById('tt-'+t).classList.add('active')
+  renderActivity()
+}
+
+const typeLabels = {mcq:'اختياري',tf:'صح وخطأ',fill:'أكمل',drag:'سحب وإفلات'}
+
+function renderTypeTabs() {
+  const tt = document.getElementById('typeTabs')
+  tt.innerHTML = Object.entries(typeLabels).map(([k,v])=>
+    `<button class="ttab${k===currentType?' active':''}" id="tt-${k}" onclick="setType('${k}')">${v}</button>`
+  ).join('')
+}
+
+function renderActivity() {
+  const d = DATA[currentLevel][currentPlan][currentType]
+  const area = document.getElementById('actArea')
+  const badgeCls = currentPlan==='lsp'?'badge-lsp':'badge-iep'
+  const levelLabel = currentLevel==='beginner'?'مبتدئ':'متوسط'
+  const planLabel = currentPlan.toUpperCase()
+
+  let html = `<div class="act-card">
+    <span class="badge ${badgeCls}">${planLabel}</span>
+    <span class="badge badge-lvl">${levelLabel}</span>
+    <div class="act-title">${d.title}</div>`
+
+  if(currentType==='mcq') html += renderMCQ(d)
+  else if(currentType==='tf') html += renderTF(d)
+  else if(currentType==='fill') html += renderFill(d)
+  else if(currentType==='drag') html += renderDrag(d)
+
+  html += `</div>`
+  area.innerHTML = html
+  if(currentType==='drag') initDrag()
+}
+
+function renderMCQ(d) {
+  let h = ''
+  d.qs.forEach((q,qi)=>{
+    h += `<div style="margin-bottom:1.25rem"><div class="mcq-q">${qi+1}. ${q.q}</div><div class="opt-list">`
+    q.opts.forEach((o,oi)=>{
+      h += `<button class="opt" id="mcq-${qi}-${oi}" onclick="checkMCQ(${qi},${oi},${q.ans})">${o}</button>`
+    })
+    h += `</div><div class="fb" id="fb-mcq-${qi}" style="display:none"></div></div>`
+  })
+  return h
+}
+
+function checkMCQ(qi,oi,ans) {
+  const correct = oi===ans
+  const opts = document.querySelectorAll(`[id^="mcq-${qi}-"]`)
+  opts.forEach(o => { o.classList.add('disabled') })
+  opts[oi].classList.add(correct?'correct':'wrong')
+  if(!correct) opts[ans].classList.add('correct')
+  const fb = document.getElementById(`fb-mcq-${qi}`)
+  fb.style.display='block'
+  fb.className = `fb ${correct?'good':'bad'}`
+  fb.textContent = correct ? '✓ إجابة صحيحة' : '✗ راجع الإجابة الصحيحة باللون الأخضر'
+}
+
+function renderTF(d) {
+  let h = ''
+  d.qs.forEach((q,qi)=>{
+    h += `<div style="margin-bottom:1.25rem"><div class="tf-stmt">${qi+1}. ${q.s}</div>
+    <div class="tf-btns">
+      <button class="tf-btn" id="tf-${qi}-true" onclick="checkTF(${qi},true,${q.ans})">✓ صح</button>
+      <button class="tf-btn" id="tf-${qi}-false" onclick="checkTF(${qi},false,${q.ans})">✗ خطأ</button>
+    </div>
+    <div class="fb" id="fb-tf-${qi}" style="display:none"></div></div>`
+  })
+  return h
+}
+
+function checkTF(qi, val, ans) {
+  const correct = val === ans
+  const t = document.getElementById(`tf-${qi}-true`)
+  const f = document.getElementById(`tf-${qi}-false`)
+  t.onclick = null; f.onclick = null
+  const chosen = val ? t : f
+  const correct_btn = ans ? t : f
+  chosen.classList.add(correct?'correct':'wrong')
+  if(!correct) correct_btn.classList.add('correct')
+  const fb = document.getElementById(`fb-tf-${qi}`)
+  fb.style.display='block'
+  fb.className = `fb ${correct?'good':'bad'}`
+  fb.textContent = correct ? '✓ إجابة صحيحة' : '✗ الإجابة الصحيحة موضحة باللون الأخضر'
+}
+
+function renderFill(d) {
+  let h = `<div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--color-text-secondary);text-align:center">
+    بنك الكلمات: ${d.bank.map(w=>`<strong style="color:var(--color-text-primary)">${w}</strong>`).join(' | ')}</div>`
+  d.qs.forEach((q,qi)=>{
+    h += `<div style="margin-bottom:12px" id="fill-row-${qi}">
+    <span class="fill-q">${qi+1}. ${q.before} <input class="fill-input" id="fill-${qi}" placeholder="..." /> ${q.after}</span>
+    </div>`
+  })
+  h += `<button class="check-btn" onclick="checkFill()">تحقق من الإجابات</button>
+  <div id="fill-fb" class="fb" style="display:none;margin-top:8px"></div>`
+  return h
+}
+
+function checkFill() {
+  const d = DATA[currentLevel][currentPlan].fill
+  let correct = 0
+  d.qs.forEach((q,qi)=>{
+    const inp = document.getElementById(`fill-${qi}`)
+    const val = inp.value.trim()
+    const isCorrect = val === q.ans
+    inp.classList.remove('correct','wrong')
+    inp.classList.add(isCorrect?'correct':'wrong')
+    if(isCorrect) correct++
+    else { inp.title = `الإجابة: ${q.ans}` }
+  })
+  const fb = document.getElementById('fill-fb')
+  fb.style.display='block'
+  fb.className = `fb ${correct===d.qs.length?'good':'bad'}`
+  fb.textContent = `${correct} / ${d.qs.length} إجابات صحيحة${correct<d.qs.length?' — الإجابات الصحيحة موضحة عند التحويم':''}`
+}
+
+function renderDrag(d) {
+  let h = `<div class="dd-zone" id="dd-bank">`
+  d.items.forEach((item,i)=>{
+    h += `<div class="dd-item" id="ddi-${i}" draggable="true" data-val="${item}">${item}</div>`
+  })
+  h += `</div><div class="dd-targets">`
+  d.targets.forEach((t,ti)=>{
+    h += `<div class="dd-row">
+      <div class="dd-slot" id="slot-${ti}" data-ans="${t.ans}"><span style="color:var(--color-text-tertiary);font-size:13px">اسحب هنا</span></div>
+      <div class="dd-label">${t.label}</div>
+    </div>`
+  })
+  h += `</div><div id="drag-fb" class="fb" style="display:none;margin-top:12px"></div>`
+  return h
+}
+
+function initDrag() {
+  let dragged = null
+  document.querySelectorAll('.dd-item').forEach(item=>{
+    item.addEventListener('dragstart',e=>{ dragged=item; item.classList.add('dragging') })
+    item.addEventListener('dragend',e=>{ item.classList.remove('dragging') })
+  })
+  document.querySelectorAll('.dd-slot').forEach(slot=>{
+    slot.addEventListener('dragover',e=>{ e.preventDefault(); slot.classList.add('over') })
+    slot.addEventListener('dragleave',()=>slot.classList.remove('over'))
+    slot.addEventListener('drop',e=>{
+      e.preventDefault()
+      slot.classList.remove('over')
+      if(!dragged) return
+      const val = dragged.dataset.val
+      const ans = slot.dataset.ans
+      const correct = val === ans
+      slot.innerHTML = `<span>${val}</span>`
+      slot.className = `dd-slot ${correct?'filled-correct':'filled-wrong'}`
+      if(correct) {
+        dragged.classList.add('placed')
+        dragged.setAttribute('draggable','false')
+      }
+      checkDragAll()
+    })
+  })
+}
+
+function checkDragAll() {
+  const slots = document.querySelectorAll('.dd-slot')
+  const filled = [...slots].filter(s=>s.classList.contains('filled-correct')||s.classList.contains('filled-wrong'))
+  if(filled.length===0) return
+  const correct = [...slots].filter(s=>s.classList.contains('filled-correct')).length
+  const total = [...document.querySelectorAll('.dd-targets .dd-slot')].length
+  if(filled.length===total || correct===total) {
+    const fb = document.getElementById('drag-fb')
+    fb.style.display='block'
+    fb.className = `fb ${correct===total?'good':'bad'}`
+    fb.textContent = `${correct} / ${total} إجابات صحيحة`
+  }
+}
+
+renderTypeTabs()
+renderActivity()
+</script>
